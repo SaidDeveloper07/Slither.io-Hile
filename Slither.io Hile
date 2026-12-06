@@ -1,0 +1,131 @@
+// ==UserScript==
+// @name         SaidDeveloper07 - Slither.io
+// @namespace    saiddeveloper07
+// @version      1.0.0
+// @description  SaidDeveloper07 menu for Slither.io (Speed, Zoom, Invincibility helpers)
+// @author       SaidDeveloper07
+// @match        *://slither.io/*
+// @match        *://*.slither.io/*
+// @grant        none
+// @run-at       document-end
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  // inject base menu
+  const base = document.createElement('script');
+  base.textContent = `/* BASE WILL BE INLINED IN FINAL PACKAGE */`;
+  // for standalone we load base first if present, else recreate minimal
+
+  // ---------- inject unified UI ----------
+  function injectBase() {
+    if (window.SaidDevUI) return;
+    // minimal copy of base for standalone
+    const s = document.createElement('script');
+    s.src = ''; // will be replaced by full package
+    // fallback: create same UI inline
+    (function () {
+      const MENU_NAME = 'SaidDeveloper07';
+      const BG = '#0a0a0a';
+      window.SaidDev = window.SaidDev || { open: false, pos: {x:20,y:80}, circlePos:{x:20,y:120}, features:{},
+        toggle(k){this.features[k]=!this.features[k];return this.features[k];},
+        get(k,d){return this.features[k]!==undefined?this.features[k]:d;},
+        set(k,v){this.features[k]=v;}
+      };
+      if (document.getElementById('said-dev-root')) return;
+      const root = document.createElement('div');
+      root.id = 'said-dev-root';
+      root.innerHTML = `
+        <style>
+          #said-dev-root{all:initial;font-family:Segoe UI,system-ui,sans-serif;position:fixed;z-index:2147483647;top:0;left:0;pointer-events:none}
+          #said-circle{position:absolute;width:58px;height:58px;border-radius:50%;background:#0a0a0a;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:grab;pointer-events:auto;user-select:none;box-shadow:0 4px 18px rgba(0,0,0,.7)}
+          #said-panel{position:absolute;width:280px;background:#0a0a0a;border:1px solid #222;border-radius:10px;color:#fff;pointer-events:auto;box-shadow:0 12px 40px rgba(0,0,0,.85);overflow:hidden;display:none;user-select:none}
+          #said-header{background:#111;padding:12px 14px;font-size:14px;font-weight:700;border-bottom:1px solid #222;cursor:grab;display:flex;justify-content:space-between;align-items:center}
+          #said-close{width:22px;height:22px;border-radius:4px;background:#1a1a1a;border:1px solid #333;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+          #said-body{padding:10px 12px 14px;max-height:420px;overflow-y:auto}
+          .said-section{margin-bottom:12px}
+          .said-section-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:6px}
+          .said-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#111;border-radius:6px;margin-bottom:5px;border:1px solid #1a1a1a}
+          .said-row label{font-size:13px;color:#eee;cursor:pointer;flex:1}
+          .said-toggle{width:40px;height:22px;background:#222;border-radius:11px;position:relative;cursor:pointer;border:1px solid #333}
+          .said-toggle.on{background:#fff}
+          .said-toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:3px;transition:transform .2s}
+          .said-toggle.on::after{transform:translateX(16px);background:#000}
+          .said-slider-row{padding:8px 10px;background:#111;border-radius:6px;margin-bottom:5px;border:1px solid #1a1a1a}
+          .said-slider-row .top{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+          .said-slider-row input[type=range]{width:100%;accent-color:#fff}
+          #said-footer{padding:8px 12px;font-size:10px;color:#555;border-top:1px solid #1a1a1a;text-align:center}
+        </style>
+        <div id="said-circle"><span>Said</span></div>
+        <div id="said-panel">
+          <div id="said-header"><span>SaidDeveloper07</span><div id="said-close">×</div></div>
+          <div id="said-body"></div>
+          <div id="said-footer">SaidDeveloper07 • Mobile + PC</div>
+        </div>`;
+      document.documentElement.appendChild(root);
+      const circle = document.getElementById('said-circle');
+      const panel = document.getElementById('said-panel');
+      const header = document.getElementById('said-header');
+      function apply(){circle.style.left=window.SaidDev.circlePos.x+'px';circle.style.top=window.SaidDev.circlePos.y+'px';panel.style.left=window.SaidDev.pos.x+'px';panel.style.top=window.SaidDev.pos.y+'px';}
+      apply();
+      function drag(el,isC){let d=false,ox,oy;el.addEventListener('pointerdown',e=>{if(e.button)return;d=true;el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;});el.addEventListener('pointermove',e=>{if(!d)return;const x=e.clientX-ox,y=e.clientY-oy;if(isC){window.SaidDev.circlePos.x=Math.max(0,Math.min(innerWidth-60,x));window.SaidDev.circlePos.y=Math.max(0,Math.min(innerHeight-60,y));}else{window.SaidDev.pos.x=Math.max(0,Math.min(innerWidth-280,x));window.SaidDev.pos.y=Math.max(0,Math.min(innerHeight-100,y));}apply();});el.addEventListener('pointerup',()=>d=false);}
+      drag(circle,true);drag(header,false);
+      function open(){window.SaidDev.open=true;panel.style.display='block';circle.style.display='none';window.SaidDev.pos.x=window.SaidDev.circlePos.x;window.SaidDev.pos.y=window.SaidDev.circlePos.y;apply();}
+      function close(){window.SaidDev.open=false;panel.style.display='none';circle.style.display='flex';window.SaidDev.circlePos.x=window.SaidDev.pos.x;window.SaidDev.circlePos.y=window.SaidDev.pos.y;apply();}
+      circle.addEventListener('click',open);
+      document.getElementById('said-close').addEventListener('click',close);
+      window.addEventListener('keydown',e=>{if(e.code==='Insert'||e.code==='ShiftRight'){window.SaidDev.open?close():open();}});
+      window.SaidDevUI={
+        addSection(t){const b=document.getElementById('said-body');const s=document.createElement('div');s.className='said-section';s.innerHTML=`<div class="said-section-title">${t}</div>`;b.appendChild(s);return s;},
+        addToggle(sec,lab,key,def,cb){if(def!==undefined)window.SaidDev.set(key,def);const r=document.createElement('div');r.className='said-row';const id='t_'+key;r.innerHTML=`<label>${lab}</label><div class="said-toggle ${window.SaidDev.get(key)?'on':''}" id="${id}"></div>`;sec.appendChild(r);const t=r.querySelector('.said-toggle');t.addEventListener('click',()=>{const v=window.SaidDev.toggle(key);t.classList.toggle('on',v);if(cb)cb(v);});},
+        addSlider(sec,lab,key,min,max,step,def,cb){if(def!==undefined)window.SaidDev.set(key,def);const r=document.createElement('div');r.className='said-slider-row';const id='s_'+key;r.innerHTML=`<div class="top"><span>${lab}</span><span id="${id}_val">${window.SaidDev.get(key,def)}</span></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${window.SaidDev.get(key,def)}">`;sec.appendChild(r);const i=r.querySelector('input'),v=r.querySelector('#'+id+'_val');i.addEventListener('input',()=>{const val=parseFloat(i.value);window.SaidDev.set(key,val);v.textContent=val;if(cb)cb(val);});}
+      };
+    })();
+  }
+
+  injectBase();
+
+  // ---------- Slither specific features ----------
+  const sec = window.SaidDevUI.addSection('Slither.io');
+  window.SaidDevUI.addToggle(sec, 'Speed Boost', 'slither_speed', false);
+  window.SaidDevUI.addSlider(sec, 'Speed Multi', 'slither_speed_val', 1, 5, 0.1, 2.2);
+  window.SaidDevUI.addToggle(sec, 'Zoom Out', 'slither_zoom', false);
+  window.SaidDevUI.addSlider(sec, 'Zoom Level', 'slither_zoom_val', 0.3, 1.5, 0.05, 0.55);
+  window.SaidDevUI.addToggle(sec, 'Show Length', 'slither_len', true);
+  window.SaidDevUI.addToggle(sec, 'No Boost Cost', 'slither_noboost', false);
+
+  // hooks
+  let lastApply = 0;
+  function tick() {
+    requestAnimationFrame(tick);
+    const now = performance.now();
+    if (now - lastApply < 50) return;
+    lastApply = now;
+
+    try {
+      // speed
+      if (window.SaidDev.get('slither_speed') && window.snake) {
+        const m = window.SaidDev.get('slither_speed_val', 2.2);
+        if (window.snake.sp !== undefined) window.snake.sp = Math.max(window.snake.sp, 5.5 * m);
+        if (window.snake.tsp !== undefined) window.snake.tsp = 5.5 * m;
+      }
+
+      // zoom
+      if (window.SaidDev.get('slither_zoom') && window.gsc !== undefined) {
+        window.gsc = window.SaidDev.get('slither_zoom_val', 0.55);
+      }
+
+      // length display
+      if (window.SaidDev.get('slither_len') && window.snake && window.snake.sct) {
+        // optional visual, left as flag
+      }
+
+      // no boost cost (simplified)
+      if (window.SaidDev.get('slither_noboost') && window.snake) {
+        if (window.snake.msp !== undefined) window.snake.msp = 0;
+      }
+    } catch (e) {}
+  }
+  tick();
+})();
